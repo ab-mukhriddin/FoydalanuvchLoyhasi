@@ -7,26 +7,33 @@ use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
+use App\Controller\UserCreateAction;
 use App\Repository\UserRepository;
 use Symfony\Component\Validator\Constraints as Assert;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ApiResource(
     operations: [
         new GetCollection(),
-        new Post(),
+        new Post(
+            uriTemplate: '/users/create',
+            controller: UserCreateAction::class,
+            validate: false,
+            name: 'craeteUser'
+        ),
         new Get(),
         new Delete()
     ],
     normalizationContext: ['groups' => ['user:read']],
     denormalizationContext: ['groups' => ['user:write']]
 )]
-#[UniqueEntity('email')]
-class User
+#[UniqueEntity('email', message: "Bu {{ value }} email manzili orqalli allaqacjon  ro'yxatdan o'tilgan!")]
+class User implements PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -34,12 +41,12 @@ class User
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    #[Assert\NotBlank()]
+    #[Assert\NotBlank(message: "Full name kritish majburiy!")]
     #[Groups(['user:read','user:write'])]
     private ?string $fullName = null;
 
     #[ORM\Column(length: 255)]
-    #[Assert\NotBlank()]
+    #[Assert\NotBlank(message: "Sur name kritish majburiy!")]
     #[Groups(['user:read','user:write'])]
     private ?string $surName = null;
 
@@ -48,13 +55,13 @@ class User
     private ?int $age = null;
 
     #[ORM\Column(length: 255)]
-    #[Assert\NotBlank()]
-    #[Assert\Email()]
+    #[Assert\NotBlank(message: "Email manzili krirtish majburiy!")]
+    #[Assert\Email(message: "Emailni xato kritildi!")]
     #[Groups(['user:read','user:write'])]
     private ?string $email = null;
 
     #[ORM\Column(length: 255)]
-    #[Assert\NotBlank()]
+    #[Assert\NotBlank(message: "Parol kritish majburiy!")]
      #[Groups(['user:write'])]
     private ?string $password = null;
 
