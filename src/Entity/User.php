@@ -14,6 +14,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
@@ -26,6 +27,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
             validate: false,
             name: 'craeteUser'
         ),
+        new Post(
+            uriTemplate: '/users/auth',
+            name: 'auth'
+        ),
         new Get(),
         new Delete()
     ],
@@ -33,7 +38,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
     denormalizationContext: ['groups' => ['user:write']]
 )]
 #[UniqueEntity('email', message: "Bu {{ value }} email manzili orqalli allaqacjon  ro'yxatdan o'tilgan!")]
-class User implements PasswordAuthenticatedUserInterface
+class User implements PasswordAuthenticatedUserInterface, UserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -143,5 +148,12 @@ class User implements PasswordAuthenticatedUserInterface
         $this->roles = $roles;
 
         return $this;
+    }
+    public function eraseCredentials(): void
+    {
+    }
+    public function getUserIdentifier(): string
+    {
+        return $this->getEmail();
     }
 }
